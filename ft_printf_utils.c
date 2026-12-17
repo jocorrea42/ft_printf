@@ -41,11 +41,22 @@ static int	ft_put_ptr(unsigned long long int nbr, int index)
 int	ft_print_ptr(void *ptr)
 {
 	int	i;
+	int	flag;
 
+	if (!ptr)
+	{
+		i = write(1, "(nil)", 5);
+		if (i < 0)
+			return (-1);
+		return (i);
+	}
 	i = write(1, "0x", 2);
 	if (i < 0)
 		return (-1);
-	return (i + ft_put_ptr((unsigned long long int)ptr, 0));
+	flag = ft_put_ptr((unsigned long long int)ptr, 0);
+	if (flag < 0)
+		return (-1);
+	return (i + flag);
 }
 
 int	ft_print_hex(unsigned int nbr, char x)
@@ -57,12 +68,12 @@ int	ft_print_hex(unsigned int nbr, char x)
 
 int	ft_print_unsigned_int(unsigned int nbr)
 {
-	unsigned int	rest;
+	char			rest;
 	int				i;
 	int				flag;
 
 	i = 0;
-	rest = (nbr % 10) + '0';
+	rest = (char)((nbr % 10) + '0');
 	if (!(nbr / 10))
 		return (write(1, &rest, 1));
 	flag = ft_print_unsigned_int((nbr / 10));

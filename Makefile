@@ -12,7 +12,7 @@
 
 NAME = libftprintf.a
 
-SRCS = ft_printf.c ft_printf_utils.c	
+SRCS = ft_printf.c ft_printf_utils.c
 
 OBJS = $(SRCS:.c=.o)
 
@@ -24,12 +24,10 @@ RM = rm -f
 
 CFLAGS = -Wall -Wextra -Werror -MMD
 
-INCLUDE = -I ft_printf.h
-
 DEPS= $(OBJS:.o=.d)
 
-%.o: %.c $(INCLUDE)
-	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
+%.o: %.c ft_printf.h
+	@$(CC) $(CFLAGS) -c $< -o $@
 
 all: $(NAME)
 
@@ -38,13 +36,11 @@ $(NAME): $(OBJS)
 -include $(DEPS)
 
 clean:
-	@$(RM) $(OBJS) $(BONUS_OBJS) $(DEPS) $(DEPS_BONUS)
-	
+	@$(RM) $(OBJS) $(DEPS)
 
 fclean: clean
 	@$(RM) $(NAME)
-	
 
 re: fclean all
 
-.PHONY: all clean fclean re bonus
+.PHONY: all clean fclean re

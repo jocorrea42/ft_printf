@@ -12,15 +12,15 @@
 
 #include "ft_printf.h"
 
-int	ft_printf_codif(char c, va_list args)
+static int	ft_printf_codif(char c, va_list args)
 {
-	int	ch;
+	char	ch;
 
 	if (c == '%')
 		return (write(1, "%", 1));
 	else if (c == 'c')
 	{
-		ch = va_arg(args, int);
+		ch = (char)va_arg(args, int);
 		return (write(1, &ch, 1));
 	}
 	else if (c == 's')
@@ -69,7 +69,7 @@ int	ft_print_nbr(int nb)
 	if (nb < 0)
 	{
 		i += write (1, "-", 1);
-		b = -nb;
+		b = (unsigned int)(-(nb + 1)) + 1;
 	}
 	if (i < 0)
 		return (-1);
@@ -94,22 +94,20 @@ int	ft_printf(const char *str, ...)
 	va_start(argv, str);
 	i[0] = -1;
 	i[1] = 0;
-	while (str[++i[0]])
+	flag = 0;
+	while (str[++i[0]] && flag >= 0)
 	{
-		if (str[i[0]] == '%')
-		{
+		if (str[i[0]] == '%' && str[i[0] + 1])
 			flag = ft_printf_codif(str[++i[0]], argv);
-			if (flag < 0)
-				return (-1);
-			i[1] += flag;
-		}
+		else if (str[i[0]] == '%')
+			flag = -1;
 		else
-		{
-			if (write(1, &str[i[0]], 1) <= 0)
-				return (-1);
-			i[1]++;
-		}
+			flag = write(1, &str[i[0]], 1);
+		if (flag > 0)
+			i[1] += flag;
 	}
 	va_end(argv);
+	if (flag < 0)
+		return (-1);
 	return (i[1]);
 }
